@@ -1,0 +1,39 @@
+# 构建产物
+**/target/
+**/*.pdb
+**/*.exp
+**/*.lib
+
+# 本地运行产物（含日志、抓包、会话记录）
+*.log
+/sessions/
+*.jsonl
+/startup.log
+
+# 发布用的二进制（由 Release 附件提供，不入源码库）
+/bin/
+/packaging/payload/
+
+# 未被构建引用的中间美术资源（保留在本地工作副本，不进公开仓库）
+/src/assets/ball_icons/
+
+# 未被构建引用的中间美术资源（保留在本地工作副本，不进公开仓库）
+/src/assets/ball_icons/
+
+# 开发过程中的临时备份目录
+/_backup_*/
+/_backup_*.zip
+
+# 本机个人配置与密钥（永不入库）
+/config/
+*.pem
+*.key
+*.pfx
+
+# 编辑器 / 系统杂项
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.target.tmp/

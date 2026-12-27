@@ -1,0 +1,17 @@
+[package]
+name = "hishare-shell"
+version = "1.8.6"
+edition = "2021"
+description = "HiShare 的 Win11 一级右键菜单扩展（IExplorerCommand，进程内 COM）"
+
+[lib]
+name = "hishare_shell"
+crate-type = ["cdylib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+panic = "abort"
+strip = true

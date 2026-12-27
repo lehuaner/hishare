@@ -1,0 +1,15 @@
+# 统一换行符：源码保持 LF，Windows 脚本用 CRLF
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制文件不做换行转换与文本差异
+*.png binary
+*.ico binary
+*.bin binary
+*.exe binary
+*.dll binary
+*.ttf binary
+*.zip binary
