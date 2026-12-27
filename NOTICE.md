@@ -12,16 +12,6 @@
 - 本仓库修改部分：Copyright (c) 2026 lehuaner，同样按 `LICENSE` 授权；
 - 按许可要求，`LICENSE` 全文与文件开头那行 `Required Notice:` 必须随任何副本保留。
 
-## 〇、本仓库是什么
-
-本仓库是 [SoulLinkIly/HiShare](https://github.com/SoulLinkIly/HiShare)（作者 **LCH**）1.8.6 的**修改版**：
-在其基础上调整了 Windows 桌面交互（屏幕边缘设备球、Win11 一级右键菜单、主题与图标、传输通知、日志降噪等），
-改动清单见 [README「本仓库改了什么」](README.md#本仓库改了什么)。
-
-- 上游部分：Copyright (c) 2026 LCH，按根目录 `LICENSE`（PolyForm Noncommercial 1.0.0）授权；
-- 本仓库修改部分：Copyright (c) 2026 lehuaner，同样按 `LICENSE` 授权；
-- 按许可要求，`LICENSE` 全文与文件开头那行 `Required Notice:` 必须随任何副本保留。
-
 ## 一、许可：个人免费，商业需授权
 
 本项目以 **PolyForm Noncommercial License 1.0.0** 授权，英文条款全文见 [`LICENSE`](LICENSE)。

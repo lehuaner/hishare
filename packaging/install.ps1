@@ -43,10 +43,8 @@ if ($Uninstall) {
     reg delete 'HKCU\Software\HiShare' /f 2>$null | Out-Null
     $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'HiShare.lnk'
     if (Test-Path -LiteralPath $lnk) { Remove-Item -LiteralPath $lnk -Force }
-    $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'HiShare.lnk'
-    if (Test-Path -LiteralPath $lnk) { Remove-Item -LiteralPath $lnk -Force }
     if (Test-Path -LiteralPath $install) { Remove-Item -LiteralPath $install -Recurse -Force }
-    "已卸载（包、自启动、程序目录）"
+    "已卸载（包、自启动、开始菜单快捷方式、程序目录）"
     return
 }
 
@@ -111,17 +109,6 @@ reg add "$enumKey\InprocServer32" /v ThreadingModel /t REG_SZ /d Apartment /f 2>
 # 5) 开机自启动指向安装目录
 $runValue = '"' + (Join-Path $install 'hishare.exe') + '"'
 reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' /v HiShare /t REG_SZ /d $runValue /f | Out-Null
-
-# 5b) 开始菜单快捷方式（每用户；不建桌面图标、不建任务栏固定项）
-$shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'HiShare.lnk'
-$shell = New-Object -ComObject WScript.Shell
-$shortcut = $shell.CreateShortcut($shortcutPath)
-$shortcut.TargetPath = Join-Path $install 'hishare.exe'
-$shortcut.WorkingDirectory = $install
-$shortcut.IconLocation = (Join-Path $install 'hishare.exe') + ',0'
-$shortcut.Description = 'HiShare —— 与鸿蒙手机 / iPad 互传文件'
-$shortcut.Save()
-"已创建开始菜单快捷方式: $shortcutPath"
 
 # 5b) 开始菜单快捷方式（每用户；不建桌面图标、不建任务栏固定项）
 $shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'HiShare.lnk'
