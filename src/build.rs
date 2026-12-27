@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// windres 是 ANSI 程序：路径里有中文（本仓库在 `未知`、用户名 `乐幻`）时
+/// windres 是 ANSI 程序：路径里有中文（项目目录或用户名含中文）时
 /// 预处理和输出都会失败，而且失败是静默的——表现就是 exe 永远没有图标。
 /// 所以这里先把 .rc 和 .ico 复制到纯 ASCII 目录，再在那儿编译资源。
 fn ascii_workdir() -> PathBuf {

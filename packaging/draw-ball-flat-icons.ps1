@@ -301,25 +301,7 @@ for ($i = 0; $i -lt 6; $i++) {
   $ico = New-BallPreviewBmp $strMap[$order[$i]] $true
   $gs.DrawImage($ico, ($cx - 21), ($cy - 21), 42, 42)
   $ico.Dispose()
-
-  # Official reference pill icon crop placed next to first two for side-by-side check
-  if ($i -eq 0) {
-    $ref = [System.Drawing.Bitmap]::FromFile("C:\Users\乐幻\AppData\Local\Doubao\User Data\ClipboardTemp\7978c16d-3168-4f7a-9857-9bc2b1cac32a.png")
-    # crop phone icon from official screenshot x=14..35, y=14..38 (22x25) and draw at 2x beside ours
-    $dstR = [System.Drawing.Rectangle]::new(($cx + 42), ($cy - 22), 44, 46)
-    $srcR = [System.Drawing.Rectangle]::new(13, 13, 22, 25)
-    $gs.DrawImage($ref, $dstR, $srcR, [System.Drawing.GraphicsUnit]::Pixel)
-    $ref.Dispose()
-  }
-  if ($i -eq 1) {
-    $ref = [System.Drawing.Bitmap]::FromFile("C:\Users\乐幻\AppData\Local\Doubao\User Data\ClipboardTemp\61ab7b1b-4f5a-432d-b019-d3be6311f46c.png")
-    $dstR = [System.Drawing.Rectangle]::new(($cx + 34), ($cy - 20), 60, 44)
-    $srcR = [System.Drawing.Rectangle]::new(4, 15, 36, 28)
-    $gs.DrawImage($ref, $dstR, $srcR, [System.Drawing.GraphicsUnit]::Pixel)
-    $ref.Dispose()
-  }
 }
-$gs.DrawString("右邻为官方参考原图（1:1 像素块对照）", $lblFont, $ink, 980, 428)
 
 $prevPath = Join-Path $env:TEMP "official_icon_preview.png"
 $sheet.Save($prevPath, [System.Drawing.Imaging.ImageFormat]::Png)

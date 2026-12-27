@@ -2,6 +2,26 @@
 
 **制作者**：LCH　|　**项目**：HiShare　|　**主页**：<https://github.com/SoulLinkIly/HiShare>
 
+## 〇、本仓库是什么
+
+本仓库是 [SoulLinkIly/HiShare](https://github.com/SoulLinkIly/HiShare)（作者 **LCH**）1.8.6 的**修改版**：
+在其基础上调整了 Windows 桌面交互（屏幕边缘设备球、Win11 一级右键菜单、主题与图标、传输通知、日志降噪等），
+改动清单见 [README「本仓库改了什么」](README.md#本仓库改了什么)。
+
+- 上游部分：Copyright (c) 2026 LCH，按根目录 `LICENSE`（PolyForm Noncommercial 1.0.0）授权；
+- 本仓库修改部分：Copyright (c) 2026 lehuaner，同样按 `LICENSE` 授权；
+- 按许可要求，`LICENSE` 全文与文件开头那行 `Required Notice:` 必须随任何副本保留。
+
+## 〇、本仓库是什么
+
+本仓库是 [SoulLinkIly/HiShare](https://github.com/SoulLinkIly/HiShare)（作者 **LCH**）1.8.6 的**修改版**：
+在其基础上调整了 Windows 桌面交互（屏幕边缘设备球、Win11 一级右键菜单、主题与图标、传输通知、日志降噪等），
+改动清单见 [README「本仓库改了什么」](README.md#本仓库改了什么)。
+
+- 上游部分：Copyright (c) 2026 LCH，按根目录 `LICENSE`（PolyForm Noncommercial 1.0.0）授权；
+- 本仓库修改部分：Copyright (c) 2026 lehuaner，同样按 `LICENSE` 授权；
+- 按许可要求，`LICENSE` 全文与文件开头那行 `Required Notice:` 必须随任何副本保留。
+
 ## 一、许可：个人免费，商业需授权
 
 本项目以 **PolyForm Noncommercial License 1.0.0** 授权，英文条款全文见 [`LICENSE`](LICENSE)。
@@ -51,10 +71,16 @@ HiShare 是**独立的第三方互操作性实现**，与上述公司没有隶�
 协议行为通过**与本机自有设备之间的正常通信**整理而来：抓包观察、逐字节比对帧结构、
 对照设备侧公开日志。仓库不包含：
 
-- 任何第三方的源代码、二进制、库或固件
+- 任何第三方的源代码、二进制、库或固件（图标资源例外，见下）
 - 设备证书、私钥、账号凭据
 - 任何真实会话的抓包数据（`*.jsonl` / `sessions/` 均不入库）
 - 个人身份信息、内网地址、设备标识
+
+关于图标资源：`src/src/hm_icons.bin`、`src/src/ball_icons_data.rs` 与
+`src/assets/ball_icons_official/` 里的图形，是把 **HarmonyOS Symbol 官方符号**离线烘焙成
+单色位图掩码的结果，仅用于文件类型 / 设备类型的界面标识。仓库**不包含** `HMSymbol.ttf`
+字体文件本体，也不含华为的任何程序代码。这些图形的版权归华为技术有限公司所有；
+本项目与华为无隶属关系，使用它们不表示任何官方授权或背书。
 
 也不含任何绕过授权、破解或规避保护的功能。
 

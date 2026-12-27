@@ -666,7 +666,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                 3 => {
                     crate::ui::theme::set_test_dark_override(None);
                     let v = demo();
-                    notify_saved("接收完成", &format!("收到 {} 个文件 · 来自 乐幻的Nova14Pro", v.len()), &v);
+                    notify_saved("接收完成", &format!("收到 {} 个文件 · 来自 HUAWEI P60", v.len()), &v);
                 }
                 5 => {
                     crate::ui::theme::set_test_dark_override(None);
@@ -681,7 +681,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                         _ => crate::ui::theme::set_test_dark_override(None),
                     }
                     let v = demo();
-                    notify_saved("接收完成", &format!("收到 {} 个文件 · 来自 乐幻的Nova14Pro", v.len()), &v);
+                    notify_saved("接收完成", &format!("收到 {} 个文件 · 来自 HUAWEI P60", v.len()), &v);
                 }
                 _ => {
                     crate::ui::theme::set_test_dark_override(None);
@@ -916,11 +916,11 @@ mod menu_text_tests {
 
     #[test]
     fn explorer_params_select_quotes_spaced_paths() {
-        let p = std::path::PathBuf::from(r"C:\Users\乐幻\Downloads\收 件 (1).zip");
+        let p = std::path::PathBuf::from(r"C:\Users\Public\Downloads\收 件 (1).zip");
         let params = explorer_params_for(&p, true, true).unwrap();
-        assert_eq!(params, r#"/select,"C:\Users\乐幻\Downloads\收 件 (1).zip""#);
+        assert_eq!(params, r#"/select,"C:\Users\Public\Downloads\收 件 (1).zip""#);
         let missing = explorer_params_for(&p, false, true).unwrap();
-        assert_eq!(missing, r#""C:\Users\乐幻\Downloads""#);
+        assert_eq!(missing, r#""C:\Users\Public\Downloads""#);
         assert!(explorer_params_for(&p, false, false).is_none());
     }
 
