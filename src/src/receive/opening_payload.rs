@@ -16,6 +16,26 @@ pub(super) const MODULE_AUTH: u32 = 1;
 
 pub(super) const MAX_AUTH_ROUNDS: u32 = 6;
 
+/// 建链前的首帧等待窗口。
+///
+/// 真设备点「发送」后会立刻推首帧（局域网内毫秒级）；只有手机/平板的后台回连探测
+/// 才会连上之后一声不吭。窗口压到 5 秒，既让探测尽快断开，也给慢设备留足余量。
+const FIRST_FRAME_WAIT: Duration = Duration::from_secs(5);
+
+/// 建链前的读取：超时/断开统一归成「空闲探测」。
+///
+/// 这个标签由 `hishare::receive::is_idle_probe()` 识别，上层据此把日志降噪成
+/// 「[探测] …已忽略」，而不是记成真正的握手失败。
+fn read_probe_aware(channel: &mut Channel, wait: Duration) -> Result<Vec<u8>> {
+    match channel.read_channel_frame(wait) {
+        Ok(v) => Ok(v),
+        Err(e) => Err(Error::Network(format!(
+            "连上后 {} 秒内没有发来会话帧（空闲探测）：{e}",
+            wait.as_secs()
+        ))),
+    }
+}
+
 fn take_chars(text: &[u8], n: usize) -> String {
     String::from_utf8_lossy(text).chars().take(n).collect()
 }
@@ -91,7 +111,7 @@ pub(super) fn accept_connection_inner(
     }
 
     dbg_step!("等待 opening");
-    let mut opening_payload = channel.read_channel_frame(timeout)?;
+    let mut opening_payload = read_probe_aware(channel, FIRST_FRAME_WAIT)?;
     let mut auth_round = 0u32;
 
     let request: serde_json::Value = loop {
@@ -125,11 +145,11 @@ pub(super) fn accept_connection_inner(
             );
             if auth_round > MAX_AUTH_ROUNDS {
 
-                return Err(Error::Protocol(format!(
-                    "认证帧连发 {MAX_AUTH_ROUNDS} 轮仍未进入建链，断开等重连"
+                return Err(Error::Network(format!(
+                    "对端连续发起 {MAX_AUTH_ROUNDS} 轮华为账号认证、未进入文件建链（账号互连探测）"
                 )));
             }
-            opening_payload = channel.read_channel_frame(timeout)?;
+            opening_payload = read_probe_aware(channel, FIRST_FRAME_WAIT)?;
             continue;
         }
 

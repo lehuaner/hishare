@@ -65,12 +65,15 @@ fn reg(args: &[&str]) -> bool {
         Ok(out) if out.status.success() => true,
         Ok(out) => {
             // reg.exe 的错误文字是本地代码页（中文系统是 GBK），转 UTF-8 会乱码，
-            // 所以只记录动作和退出码，足够定位问题
-            crate::report::log(&format!(
-                "[菜单] reg {} 失败（退出码 {:?}）",
-                args.first().copied().unwrap_or(""),
-                out.status.code()
-            ));
+            // 所以只记录动作和退出码，足够定位问题。
+            // 例外：`delete` 删不存在的键是每次启动都会走的正常路径（退出码 1），不记日志。
+            let action = args.first().copied().unwrap_or("");
+            if action != "delete" {
+                crate::report::log(&format!(
+                    "[菜单] reg {action} 失败（退出码 {:?}）",
+                    out.status.code()
+                ));
+            }
             false
         }
         Err(e) => {

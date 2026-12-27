@@ -41,6 +41,10 @@ if ($Uninstall) {
     Get-AppxPackage -Name $pkgName -ErrorAction SilentlyContinue | Remove-AppxPackage -ErrorAction SilentlyContinue
     reg delete 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' /v HiShare /f 2>$null | Out-Null
     reg delete 'HKCU\Software\HiShare' /f 2>$null | Out-Null
+    $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'HiShare.lnk'
+    if (Test-Path -LiteralPath $lnk) { Remove-Item -LiteralPath $lnk -Force }
+    $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'HiShare.lnk'
+    if (Test-Path -LiteralPath $lnk) { Remove-Item -LiteralPath $lnk -Force }
     if (Test-Path -LiteralPath $install) { Remove-Item -LiteralPath $install -Recurse -Force }
     "已卸载（包、自启动、程序目录）"
     return
@@ -52,7 +56,6 @@ Stop-HiShare
 Copy-WithRetry (Join-Path $repo 'src\target\release\hishare.exe')     (Join-Path $install 'hishare.exe')
 Copy-WithRetry (Join-Path $repo 'src\target\release\hishare-cli.exe') (Join-Path $install 'hishare-cli.exe')
 Copy-WithRetry (Join-Path $repo 'shell\target\release\hishare_shell.dll') (Join-Path $install 'hishare_shell.dll')
-Copy-WithRetry (Join-Path $repo 'src\assets\hishare-mono.ico') (Join-Path $install 'hishare-mono.ico')
 Copy-WithRetry (Join-Path $repo 'src\assets\hishare-mono.ico') (Join-Path $install 'hishare-mono.ico')
 # 设备类型图标：右键子菜单与悬浮球共用
 Get-ChildItem -LiteralPath (Join-Path $repo 'src\assets') -Filter 'dev-*.ico' | ForEach-Object {
@@ -105,17 +108,31 @@ reg add "$enumKey\InprocServer32" /ve /t REG_SZ /d $dllInstalled /f 2>$null | Ou
 reg add "$enumKey\InprocServer32" /v ThreadingModel /t REG_SZ /d Apartment /f 2>$null | Out-Null
 "已注册反封送 CLSID: $dllInstalled"
 
-# 4b) 反封送用的 CLSID：Explorer 跨进程取到设备枚举器后，按这个 CLSID 在本进程重建它
-$enumClsid = '{7F3A2C1F-9B4D-4E21-8C6A-5D0B1E2F3A45}'
-$enumKey = "HKCU\Software\Classes\CLSID\$enumClsid"
-reg add $enumKey /ve /t REG_SZ /d 'HiShare 设备枚举器（反封送用）' /f 2>$null | Out-Null
-reg add "$enumKey\InprocServer32" /ve /t REG_SZ /d $dllInstalled /f 2>$null | Out-Null
-reg add "$enumKey\InprocServer32" /v ThreadingModel /t REG_SZ /d Apartment /f 2>$null | Out-Null
-"已注册反封送 CLSID: $dllInstalled"
-
 # 5) 开机自启动指向安装目录
 $runValue = '"' + (Join-Path $install 'hishare.exe') + '"'
 reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' /v HiShare /t REG_SZ /d $runValue /f | Out-Null
+
+# 5b) 开始菜单快捷方式（每用户；不建桌面图标、不建任务栏固定项）
+$shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'HiShare.lnk'
+$shell = New-Object -ComObject WScript.Shell
+$shortcut = $shell.CreateShortcut($shortcutPath)
+$shortcut.TargetPath = Join-Path $install 'hishare.exe'
+$shortcut.WorkingDirectory = $install
+$shortcut.IconLocation = (Join-Path $install 'hishare.exe') + ',0'
+$shortcut.Description = 'HiShare —— 与鸿蒙手机 / iPad 互传文件'
+$shortcut.Save()
+"已创建开始菜单快捷方式: $shortcutPath"
+
+# 5b) 开始菜单快捷方式（每用户；不建桌面图标、不建任务栏固定项）
+$shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'HiShare.lnk'
+$shell = New-Object -ComObject WScript.Shell
+$shortcut = $shell.CreateShortcut($shortcutPath)
+$shortcut.TargetPath = Join-Path $install 'hishare.exe'
+$shortcut.WorkingDirectory = $install
+$shortcut.IconLocation = (Join-Path $install 'hishare.exe') + ',0'
+$shortcut.Description = 'HiShare —— 与鸿蒙手机 / iPad 互传文件'
+$shortcut.Save()
+"已创建开始菜单快捷方式: $shortcutPath"
 
 # 6) 拉起常驻实例，让它自己写 HKCU\Software\HiShare\Exe
 $exePath = Join-Path $install 'hishare.exe'

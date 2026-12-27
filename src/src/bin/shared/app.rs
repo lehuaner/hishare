@@ -910,16 +910,11 @@ fn run_service(cfg: ServeConfig) -> std::result::Result<(), String> {
             .name("hishare-serve".to_string())
             .spawn(move || {
                 let _permit = permit;
-                if should_log(&peer, "conn", Duration::from_secs(30)) {
-                    log_line(&format!("[连接] 来自 {peer}"));
-                }
-                let code = serve_one(&mut channel, &key, &dest, &name, true);
-                if code != ExitCode::SUCCESS
-                    && should_log(&peer, "fail", Duration::from_secs(30))
-                {
-
-                    log_line(&format!("[握手失败] {peer}"));
-                }
+                // 连接结果统一在 serve_one 里按性质记录：
+                // 后台回连探测 → 「[探测]」（30 分钟最多一条）
+                // 真正的会话   → 「[连接] … 会话开始」
+                // 真正的错误   → 「[握手失败] …: 原因」
+                let _ = serve_one(&mut channel, &key, &dest, &name, true);
             });
         if let Err(e) = spawned {
 
@@ -1289,6 +1284,7 @@ fn serve_one(
     name: &str,
     verbose: bool,
 ) -> ExitCode {
+    let peer = channel.peer().to_string();
     let mut session = match hishare::receive::accept_connection(
         channel,
         private,
@@ -1297,12 +1293,26 @@ fn serve_one(
     ) {
         Ok(s) => s,
         Err(e) => {
+            let msg = e.to_string();
+            if hishare::receive::is_idle_probe(&msg) {
+                // 手机/平板的后台回连探测：不是用户点的「发送」，按探测记录并降频到 30 分钟一条
+                if should_log(&peer, "probe", Duration::from_secs(1800)) {
+                    log_line(&format!("[探测] {peer} {msg}（已忽略，不影响正常分享）"));
+                }
+            } else {
+                log_line(&format!("[握手失败] {peer}: {msg}"));
+            }
             if verbose {
-                eprintln!("[拒绝] 握手失败: {e}");
+                eprintln!("[拒绝] 握手失败: {msg}");
             }
             return ExitCode::from(1);
         }
     };
+    log_line(&format!(
+        "[连接] {peer} 会话开始：{} 个文件，{:.1} MB",
+        session.file_count,
+        session.total_bytes as f64 / 1048576.0
+    ));
     println!(
         "[请求] {} 个文件，{:.1} MB（对端 {}）",
         session.file_count,

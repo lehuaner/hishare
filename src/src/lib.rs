@@ -142,8 +142,6 @@ impl ErrorKind {
             (ErrorKind::Cancelled, true) => "已取消接收",
             // 远端自己点了取消：不是故障，别报"失败"
             (ErrorKind::Rejected, _) => "对方已取消",
-            // 远端自己点了取消：不是故障，别报"失败"
-            (ErrorKind::Rejected, _) => "对方已取消",
             (_, false) => "发送失败！",
             (_, true) => "接收失败！",
         }
@@ -621,13 +619,19 @@ mod tests {
 
         for e in [
             Error::Busy,
-            Error::Rejected(String::new()),
             Error::Network(String::new()),
             Error::Io(String::new()),
             Error::Format,
         ] {
             assert_eq!(e.kind().title(), "发送失败！", "{e:?}");
         }
+
+        // 远端点了取消：按「对方已取消」呈现，不报失败
+        assert_eq!(Error::Rejected(String::new()).kind().title(), "对方已取消");
+        assert_eq!(
+            Error::Rejected(String::new()).kind().title_for(true),
+            "对方已取消"
+        );
 
         assert_eq!(Error::Cancelled(String::new()).kind().title(), "已取消发送");
         assert_eq!(
@@ -637,7 +641,6 @@ mod tests {
 
         for e in [
             Error::Busy,
-            Error::Rejected(String::new()),
             Error::Network(String::new()),
             Error::Io(String::new()),
             Error::Format,

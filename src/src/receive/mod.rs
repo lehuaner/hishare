@@ -96,6 +96,15 @@ pub fn accept_connection(
     result
 }
 
+/// 判断一次握手失败是否只是「设备周期性回连探测」。
+///
+/// 手机/平板发现过本机之后，会在后台每隔 20~30 秒回连一次（连上不发会话帧，
+/// 或只推进华为账号认证帧）。这类连接不是用户点的「发送」，失败属正常现象，
+/// 日志里不该按「握手失败」记录，否则一夜能刷出上千条。
+pub fn is_idle_probe(detail: &str) -> bool {
+    detail.contains("空闲探测") || detail.contains("账号互连探测")
+}
+
 pub fn run_session(
     session: &Session,
     control: &mut Channel,
