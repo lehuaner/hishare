@@ -87,6 +87,11 @@ struct Context {
 pub fn log_line(text: &str) {
     use std::io::Write;
 
+    // 单元测试跑在开发机上，不该往用户的真实日志里写测试设备名
+    if cfg!(test) {
+        return;
+    }
+
     static LOG_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _guard = LOG_LOCK
         .lock()
