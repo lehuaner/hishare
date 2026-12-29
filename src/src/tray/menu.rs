@@ -1,6 +1,7 @@
 use crate::ui::text::wide;
 use std::sync::Mutex;
 use windows_sys::Win32::Foundation::{HWND, POINT};
+use windows_sys::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 use super::{context_text, log_line, message_box, notify, refresh_tooltip};
@@ -281,6 +282,27 @@ pub(super) unsafe fn build_menu() -> HMENU {
     menu
 }
 
+/// 让托盘的隐藏窗口拿到前台：`TrackPopupMenu` 要求 owner 在前台，否则菜单会一闪就没。
+///
+/// 不能为了让窗口拿前台就 `ShowWindow(hwnd, SW_SHOWNORMAL)`——那会把这个本该永远
+/// 隐藏的消息窗口显示成屏幕左上角一小块空白窗口（看起来就像"点托盘图标弹出了软件窗口"）。
+/// 这里改用 `AttachThreadInput` 把本线程输入挂到当前前台线程上，再 `SetForegroundWindow`，
+/// 窗口始终保持隐藏。
+pub(super) unsafe fn claim_foreground(hwnd: HWND) {
+    let fg = GetForegroundWindow();
+    let tid_cur = GetCurrentThreadId();
+    let tid_fg = if fg.is_null() {
+        0
+    } else {
+        GetWindowThreadProcessId(fg, std::ptr::null_mut())
+    };
+    let attached = tid_fg != 0 && tid_fg != tid_cur && AttachThreadInput(tid_cur, tid_fg, 1) != 0;
+    SetForegroundWindow(hwnd);
+    if attached {
+        AttachThreadInput(tid_cur, tid_fg, 0);
+    }
+}
+
 pub(super) unsafe fn show_menu(hwnd: HWND) {
     refresh_tooltip();
     let menu = build_menu();
@@ -290,10 +312,7 @@ pub(super) unsafe fn show_menu(hwnd: HWND) {
     let mut pt = POINT { x: 0, y: 0 };
     GetCursorPos(&mut pt);
 
-        // 隐藏窗口默认拿不到前台，菜单会一闪就没：
-        // 先把线程输入挂到当前前台线程上，再 SetForegroundWindow
-        ShowWindow(hwnd, SW_SHOWNORMAL);
-        SetForegroundWindow(hwnd);
+    claim_foreground(hwnd);
     let cmd = TrackPopupMenu(
         menu,
         TPM_RIGHTBUTTON | TPM_RETURNCMD,
@@ -304,6 +323,8 @@ pub(super) unsafe fn show_menu(hwnd: HWND) {
         std::ptr::null(),
     );
     DestroyMenu(menu);
+    // 关掉菜单要回一个空消息，否则前台焦点会留在别的窗口上
+    PostMessageW(hwnd, WM_NULL, 0, 0);
 
     if cmd != 0 {
         super::run_command(hwnd, cmd as usize);
@@ -373,10 +394,7 @@ pub fn show_pick_menu() -> Option<String> {
             pt.y,
             peers.len()
         ));
-        // 隐藏窗口默认拿不到前台，菜单会一闪就没：
-        // 先把线程输入挂到当前前台线程上，再 SetForegroundWindow
-        ShowWindow(hwnd, SW_SHOWNORMAL);
-        SetForegroundWindow(hwnd);
+        claim_foreground(hwnd);
         let cmd = TrackPopupMenu(
             menu,
             TPM_LEFTBUTTON | TPM_RETURNCMD,
